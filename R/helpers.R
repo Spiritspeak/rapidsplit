@@ -167,14 +167,9 @@ datachecker<-function(data,subjvar,diffvars,stratvars,subscorevar,aggvar,
     condpairs<-funique(data[,c(subjvar,diffvars),drop=FALSE])
     subscoresubvalues<-countOccur(condpairs[[subjvar]])
     smallsubscores<-subscoresubvalues$Count!=2L^length(diffvars)
-    if(any(smallsubscores)){
-      stop("Some participants do not have data for all specified conditions: ",
-           paste0("participant ",
-                  subscoresubvalues[[subjvar]][smallsubscores],
-                  " within subscore ",
-                  subscoresubvalues[[subscorevar]][smallsubscores],
-                  collapse=", "))
-    }
+    stop("Some participants do not have data for all specified conditions: ",
+         paste0("participant ",
+                subscoresubvalues[[subjvar]][smallsubscores]))
     
     condcounts<-countOccur(data[,c(subjvar,diffvars),drop=FALSE])
     smallconds<-condcounts$Count<2L
