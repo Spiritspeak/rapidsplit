@@ -27,10 +27,9 @@
 #' 
 #' 
 loo.rapidsplit <- function(x){
-  loosplit <- data.frame(subj=rownames(x$scores$half1),loo.r=NA,contribution=NA,
-                         stringsAsCharacters=FALSE)
+  loosplit <- cbind(x$scores$key, loo.r=NA, contribution=NA)
   loosplit$loo.r <- 
-    spearmanBrown(looCorStatsByColumns(x$scores$half1,x$scores$half2)$meanloocors)
+    spearmanBrown(looCorStatsByColumns(x$scores$half1, x$scores$half2)$meanloocors)
   loosplit$contribution <- x$r - loosplit$loo.r
   return(loosplit)
 }
