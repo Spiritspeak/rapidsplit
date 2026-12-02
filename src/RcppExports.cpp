@@ -34,6 +34,18 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// removePersonMeans
+NumericMatrix removePersonMeans(NumericMatrix x, IntegerVector ppvec);
+RcppExport SEXP _rapidsplithalf_removePersonMeans(SEXP xSEXP, SEXP ppvecSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type x(xSEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type ppvec(ppvecSEXP);
+    rcpp_result_gen = Rcpp::wrap(removePersonMeans(x, ppvec));
+    return rcpp_result_gen;
+END_RCPP
+}
 // corByColumns
 NumericVector corByColumns(NumericMatrix x, NumericMatrix y);
 RcppExport SEXP _rapidsplithalf_corByColumns(SEXP xSEXP, SEXP ySEXP) {
@@ -113,18 +125,6 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
     Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
     rcpp_result_gen = Rcpp::wrap(loo_cov(x, y));
-    return rcpp_result_gen;
-END_RCPP
-}
-// loo_cor
-NumericVector loo_cor(NumericVector x, NumericVector y);
-RcppExport SEXP _rapidsplithalf_loo_cor(SEXP xSEXP, SEXP ySEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type x(xSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type y(ySEXP);
-    rcpp_result_gen = Rcpp::wrap(loo_cor(x, y));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -337,6 +337,7 @@ END_RCPP
 static const R_CallMethodDef CallEntries[] = {
     {"_rapidsplithalf_stratifiedItersplits", (DL_FUNC) &_rapidsplithalf_stratifiedItersplits, 2},
     {"_rapidsplithalf_bootstrapWeights", (DL_FUNC) &_rapidsplithalf_bootstrapWeights, 2},
+    {"_rapidsplithalf_removePersonMeans", (DL_FUNC) &_rapidsplithalf_removePersonMeans, 2},
     {"_rapidsplithalf_corByColumns", (DL_FUNC) &_rapidsplithalf_corByColumns, 2},
     {"_rapidsplithalf_corByColumns_mask", (DL_FUNC) &_rapidsplithalf_corByColumns_mask, 3},
     {"_rapidsplithalf_corStatsByColumns", (DL_FUNC) &_rapidsplithalf_corStatsByColumns, 2},
@@ -344,7 +345,6 @@ static const R_CallMethodDef CallEntries[] = {
     {"_rapidsplithalf_loo_mean", (DL_FUNC) &_rapidsplithalf_loo_mean, 1},
     {"_rapidsplithalf_loo_var", (DL_FUNC) &_rapidsplithalf_loo_var, 1},
     {"_rapidsplithalf_loo_cov", (DL_FUNC) &_rapidsplithalf_loo_cov, 2},
-    {"_rapidsplithalf_loo_cor", (DL_FUNC) &_rapidsplithalf_loo_cor, 2},
     {"_rapidsplithalf_looCorStatsByColumns", (DL_FUNC) &_rapidsplithalf_looCorStatsByColumns, 2},
     {"_rapidsplithalf_colMedians", (DL_FUNC) &_rapidsplithalf_colMedians, 1},
     {"_rapidsplithalf_colProds", (DL_FUNC) &_rapidsplithalf_colProds, 1},

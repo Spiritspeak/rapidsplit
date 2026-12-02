@@ -3,7 +3,7 @@
 #' @aliases rapidsplithalf-package
 #' @import Rcpp
 #' @useDynLib rapidsplithalf
-#' @importFrom stats cor setNames qnorm pt pnorm quantile weighted.mean
+#' @importFrom stats cor setNames qnorm pt pnorm quantile weighted.mean ave
 #' @importFrom grDevices rgb
 #' @importFrom graphics text
 #' @importFrom utils txtProgressBar setTxtProgressBar

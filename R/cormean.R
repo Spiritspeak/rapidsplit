@@ -31,14 +31,14 @@ NULL
 
 #' @export
 #' @describeIn correlation-tools Converts correlation coefficients to z-scores.
-r2z<-function(r){
+r2z <- function(r){
   #.5 * (log(1+r) - log(1-r))
   atanh(r)
 }
 
 #' @export
 #' @describeIn correlation-tools Converts z-scores to correlation coefficients.
-z2r<-function(z){
+z2r <- function(z){
   # r<-(exp(2*z)-1)/(exp(2*z)+1)
   # rma<-which(is.nan(r) & !is.nan(z))
   # r[rma]<-ifelse(z[rma]>0,1,-1)
@@ -48,25 +48,25 @@ z2r<-function(z){
 
 #' @export
 #' @describeIn correlation-tools Converts correlation coefficients to t-scores.
-r2t<-function(r,n){ 
+r2t <- function(r, n){ 
   (r*sqrt(n-2))/sqrt(1-r^2)
 }
 
 #' @export
 #' @describeIn correlation-tools Converts t-scores to correlation coefficients.
-t2r<-function(t,n){ 
+t2r <- function(t, n){ 
   t/sqrt(t^2+n-2)
 }
 
 #' @export
 #' @describeIn correlation-tools Computes the two-sided p-value for a given correlation.
-r2p<-function(r,n){ 
+r2p <- function(r, n){ 
   2*pt(abs(r2t(r,n)),n-2,lower.tail=FALSE)
 }
 
 #' @export
 #' @describeIn correlation-tools Computes confidence intervals for one or multiple correlation coefficients.
-rconfint<-function(r,n,alpha=.05){
+rconfint <- function(r, n, alpha=.05){
   z <- r2z(r)
   zint <- qnorm(1 - alpha/2) * sqrt(1/(n - 3))
   if(length(r)==1L){
@@ -81,7 +81,7 @@ rconfint<-function(r,n,alpha=.05){
 
 #' @export
 #' @describeIn correlation-tools Computes the significance of the difference between two correlation coefficients.
-compcorr<-function(r1,r2,n1,n2){
+compcorr <- function(r1, r2, n1, n2){
   zval<-abs(r2z(r1)-r2z(r2)) / sqrt((1/(n1-3)) + (1/(n2-3)))
   pval<-min(1,pnorm(abs(zval),lower.tail=FALSE)*2)
   return(structure(list(zscore=zval,pvalue=pval),class="compcorr"))
@@ -89,7 +89,7 @@ compcorr<-function(r1,r2,n1,n2){
 
 #' @export
 #' @describeIn correlation-tools Computes the significance of the difference between two correlation coefficients.
-print.compcorr<-function(x,...){
+print.compcorr <- function(x, ...){
   cat("Two-tailed Z-test for the difference between two correlation coefficients.",
       "\nZ =",x$zscore,"\np =",x$pvalue,"\n")
 }
@@ -128,7 +128,7 @@ print.compcorr<-function(x,...){
 #'                    subscorevar="blocktype",aggvar="latency",splits=1000,standardize=TRUE)
 #' comprel(rel1,rel2,alternative="greater")
 #' 
-comprel <- function(x,y,alternative=c("two.sided","less","greater")){
+comprel <- function(x, y, alternative=c("two.sided","less","greater")){
   if(inherits(x,"rapidsplit")){ x <- x$allcors }
   if(inherits(y,"rapidsplit")){ y <- y$allcors }
   minlength <- min(length(x),length(y))
@@ -178,9 +178,9 @@ comprel <- function(x,y,alternative=c("two.sided","less","greater")){
 #' @examples
 #' cormean(c(0,.3,.5),c(30,30,60))
 #' 
-cormean<-function(r,n,weights=c("none","n","df"),
-                  type=c("OP5","OP2","OPK"),
-                  na.rm=FALSE,incl.trans=FALSE){
+cormean <- function(r, n, weights=c("none","n","df"),
+                    type=c("OP5","OP2","OPK"),
+                    na.rm=FALSE, incl.trans=FALSE){
   type<-match.arg(type)
   weights<-match.arg(weights)
   

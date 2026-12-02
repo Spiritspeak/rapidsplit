@@ -193,9 +193,10 @@ datachecker<-function(data,subjvar,diffvars,stratvars,subscorevar,sessionvar,agg
     
     # Confirm at least 2 UNIQUE datapoints exist per score for computing non-zero SDs
     indices<-do.call(paste,data[,c(subjvar,sessionvar,subscorevar),drop=FALSE])
-    nuniques<-tapply(X=data[[aggvar]],INDEX=indices,FUN=uniqLen)
-    toofew<-nuniques[nuniques==1L]
-    if(length(nuniques)>0){
+    nuniques<-cbind(data[,c(subjvar,sessionvar,subscorevar),drop=FALSE],
+                    .nuniques=ave(data[[aggvar]],indices,FUN=uniqLen))
+    toofew<-nuniques[nuniques[[".nuniques"]]<2L,]
+    if(nrow(toofew)>0){
       stop("Some participants have less than 2 unique values",
            " in the dependent variable, preventing the computation of standard deviations: ",
            paste0(

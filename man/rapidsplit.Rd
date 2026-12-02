@@ -14,6 +14,7 @@ rapidsplit(
   diffvars = NULL,
   stratvars = NULL,
   subscorevar = NULL,
+  sessionvar = NULL,
   splits = 6000L,
   aggfunc = c("means", "medians"),
   errorhandling = list(type = c("none", "fixedpenalty"), errorvar = NULL, fixedpenalty =
@@ -28,7 +29,7 @@ rapidsplit(
 
 \method{plot}{rapidsplit}(
   x,
-  type = c("average", "minimum", "maximum", "random", "all"),
+  type = c("average", "minimum", "maximum", "random", "all", "many"),
   show.labels = TRUE,
   ...
 )
@@ -40,6 +41,7 @@ rapidsplit.chunks(
   diffvars = NULL,
   stratvars = NULL,
   subscorevar = NULL,
+  sessionvar = NULL,
   splits = 6000L,
   aggfunc = c("means", "medians"),
   errorhandling = list(type = c("none", "fixedpenalty"), errorvar = NULL, fixedpenalty =
@@ -48,8 +50,8 @@ rapidsplit.chunks(
   include.scores = TRUE,
   verbose = TRUE,
   check = TRUE,
-  split.chunksize = 10000L,
-  sample.chunksize = 200L
+  split.chunksize = 2000L,
+  sample.chunksize = 100L
 )
 }
 \arguments{
@@ -61,15 +63,25 @@ rapidsplit.chunks(
 Examples include reaction times and error rates.}
 
 \item{diffvars}{Names of variables that determine which conditions
-need to be subtracted from each other, \code{character}.}
+need to be subtracted from each other, a \code{character}.}
 
 \item{stratvars}{Additional variables that the splits should
 be stratified by; a \code{character}.}
 
-\item{subscorevar}{A \code{character} variable identifying subgroups within
-a participant's data from which separate scores should be computed.
-To compute a participant's final score, these subscores will be averaged together.
-A typical use case is the D-score of the implicit association task.}
+\item{subscorevar}{A name identifying subgroups within
+a participant's data from which separate scores should be computed, after which
+these would be averaged together to compute a participant's final score.
+A typical use case is the D-score of the implicit association task,
+as well as when computing the reliability of averaging together multiple
+measurement occasions, like in ICC1k. A \code{character}.}
+
+\item{sessionvar}{If this argument is given, within-participant repeated-measures reliability
+will be computed, instead of the usual between-person split-half reliability.
+The result identifies to what extent differences among a participant's scores represent
+true differences versus statistical noise.
+This argument should be a name identifying subgroups within a participant's data
+which represent different measurement sessions; a \code{character}.
+If given, all participants in the data must have at least 2 sessions.}
 
 \item{splits}{Number of split-halves to average, an \code{integer}.
 It is recommended to use around 5000.}
@@ -108,10 +120,12 @@ By default, this plots the random split whose correlation is closest to the aver
 However, this can also plot the random split with 
 the \code{"minimum"} or \code{"maximum"} split-half correlation, or any \code{"random"} split. 
 \code{"all"} splits can also be plotted together in one figure, while
-\code{"many"} implies 1000 splits (or less, in case less than 1000 were computed).}
+\code{"many"} implies up to 10,000 points will be drawn.}
 
 \item{show.labels}{Should participant IDs be shown above their points in the scatterplot?
-Defaults to \code{TRUE} and is ignored when \code{type} is \code{"all"}.}
+Defaults to \code{TRUE} and is ignored when \code{type} is \code{"all"} or \code{"many"}.
+If multiple sessions exist per participant, they are mentioned after 
+a slash following the participant ID.}
 
 \item{split.chunksize, sample.chunksize}{Number of chunks to divide the splits and sample in 
 for more memory-efficient computation. This has no bearing on the result.}
@@ -122,7 +136,14 @@ A \code{list} containing
 \item \code{r}: the averaged reliability.
 \item \code{ci}: the 95\% confidence intervals.
 \item \code{allcors}: a vector with the reliability of each iteration.
-\item \code{nobs}: a vector with (1) the number of participants and (2) the average number of values per participant.
+\item \code{nobs}: a vector with (1) the number of participants,
+(2) the average number of values per session per participant, and
+(3) the degrees of freedom of the correlation coefficient
+\itemize{
+\item N participants - 2 for the regular split-half reliability
+\item N sessions - N participants - 1 for repeated-measures reliability
+(if \code{sessionvar} was given)
+}
 \item \code{rcomponents}: a list containing the mean variance of the scores of both halves,
 as well as their mean covariance.
 \item \code{scores}: the individual participants scores in each split-half,
@@ -130,7 +151,7 @@ contained in a list with two matrices (Only included if requested with \code{inc
 }
 }
 \description{
-A very fast algorithm for computing stratified permutation-based split-half reliability.
+A fast algorithm for computing stratified permutation-based split-half reliability.
 }
 \details{
 \code{\link[=rapidsplit]{rapidsplit()}} computes split-half reliability using the following sequence of operations
@@ -138,10 +159,12 @@ A very fast algorithm for computing stratified permutation-based split-half reli
 \itemize{
 \item Splitting
 \item (Replacing error trials within block within split)
-\item Computing aggregates per condition (per subscore) per person
+\item Computing aggregates per condition (per subscore and session) per person
 \item Subtracting conditions from each other
 \item (Dividing the resulting (sub)score by the SD of the data used to compute that (sub)score)
 \item (Averaging subscores together into a single score per person)
+\item (Subtracting a participant's mean from their scores in each session,
+if a \code{sessionvar} was given)
 \item Computing the covariances of scores from one half with scores from the other half
 for every split
 \item Computing the variances of scores within each half for every split
@@ -179,9 +202,7 @@ frel<-rapidsplit(data=foodAAT,
                  stratvars="stimid",
                  aggvar="RT",
                  splits=100)
-                 
 print(frel)
-
 plot(frel,type="average")
 
            
@@ -191,6 +212,7 @@ rapidsplit(data=foodAAT,
            aggvar="error",
            splits=1,
            aggfunc="means")
+
 
 # Compute the reliability of an IAT D-score
 data(raceIAT)

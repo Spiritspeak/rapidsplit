@@ -57,6 +57,10 @@ bootstrapWeights <- function(size, times) {
     .Call('_rapidsplithalf_bootstrapWeights', PACKAGE = 'rapidsplithalf', size, times)
 }
 
+removePersonMeans <- function(x, ppvec) {
+    .Call('_rapidsplithalf_removePersonMeans', PACKAGE = 'rapidsplithalf', x, ppvec)
+}
+
 #' Correlate two matrices by column
 #' 
 #' Correlate each column of 1 matrix with the same column in another matrix
@@ -128,10 +132,6 @@ loo_var <- function(x) {
 
 loo_cov <- function(x, y) {
     .Call('_rapidsplithalf_loo_cov', PACKAGE = 'rapidsplithalf', x, y)
-}
-
-loo_cor <- function(x, y) {
-    .Call('_rapidsplithalf_loo_cor', PACKAGE = 'rapidsplithalf', x, y)
 }
 
 looCorStatsByColumns <- function(x, y) {

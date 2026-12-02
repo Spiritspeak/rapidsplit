@@ -97,7 +97,7 @@ reduceRows<-function(indices,aggs,groupvars,collapsevar,
   groupvec<-do.call(paste,indices[,c(groupvars),drop=FALSE])
   
   # add
-  if(action=="add" | action=="multiply"){
+  if(action=="add" || action=="multiply"){
     subsets<-unique(groupvec)
     newagg<-matrix(ncol=ncol(aggs),nrow=length(subsets))
     agger<-ifelse(action=="add",colSums,colProds)

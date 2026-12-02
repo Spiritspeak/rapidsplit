@@ -1,7 +1,9 @@
 
 # TODO:
-# Update manual pages
-# Add "auto" mode to rapidsplit.chunks
+# Add signal-detection theory example
+# Add multisession example
+# Update vignette
+# Add variance-deviation plot
 # Write detailed test script
 
 #' rapidsplit
@@ -12,13 +14,22 @@
 #' @param aggvar Name of variable whose values to aggregate, a \code{character}.
 #' Examples include reaction times and error rates.
 #' @param diffvars Names of variables that determine which conditions 
-#' need to be subtracted from each other, \code{character}.
+#' need to be subtracted from each other, a \code{character}.
 #' @param stratvars Additional variables that the splits should 
 #' be stratified by; a \code{character}.
-#' @param subscorevar A \code{character} variable identifying subgroups within 
-#' a participant's data from which separate scores should be computed. 
-#' To compute a participant's final score, these subscores will be averaged together. 
-#' A typical use case is the D-score of the implicit association task.
+#' @param subscorevar A name identifying subgroups within 
+#' a participant's data from which separate scores should be computed, after which 
+#' these would be averaged together to compute a participant's final score. 
+#' A typical use case is the D-score of the implicit association task,
+#' as well as when computing the reliability of averaging together multiple 
+#' measurement occasions, like in ICC1k. A \code{character}.
+#' @param sessionvar If this argument is given, within-participant repeated-measures reliability
+#' will be computed, instead of the usual between-person split-half reliability. 
+#' The result identifies to what extent differences among a participant's scores represent
+#' true differences versus statistical noise. 
+#' This argument should be a name identifying subgroups within a participant's data
+#' which represent different measurement sessions; a \code{character}.
+#' If given, all participants in the data must have at least 2 sessions.
 #' @param splits Number of split-halves to average, an \code{integer}. 
 #' It is recommended to use around 5000.
 #' @param aggfunc The function by which to aggregate the variable 
@@ -47,7 +58,14 @@
 #' 
 #' * \code{allcors}: a vector with the reliability of each iteration.
 #' 
-#' * \code{nobs}: a vector with (1) the number of participants and (2) the average number of values per participant.
+#' * \code{nobs}: a vector with (1) the number of participants,
+#' (2) the average number of values per session per participant, and
+#' (3) the degrees of freedom of the correlation coefficient
+#' 
+#'   * N participants - 2 for the regular split-half reliability
+#'   
+#'   * N sessions - N participants - 1 for repeated-measures reliability 
+#'   (if \code{sessionvar} was given)
 #' 
 #' * \code{rcomponents}: a list containing the mean variance of the scores of both halves, 
 #' as well as their mean covariance.
@@ -72,10 +90,12 @@
 #' (with optional steps between brackets): 
 #' * Splitting
 #' * (Replacing error trials within block within split)
-#' * Computing aggregates per condition (per subscore) per person
+#' * Computing aggregates per condition (per subscore and session) per person
 #' * Subtracting conditions from each other
 #' * (Dividing the resulting (sub)score by the SD of the data used to compute that (sub)score)
 #' * (Averaging subscores together into a single score per person)
+#' * (Subtracting a participant's mean from their scores in each session,
+#' if a \code{sessionvar} was given)
 #' * Computing the covariances of scores from one half with scores from the other half 
 #' for every split
 #' * Computing the variances of scores within each half for every split
@@ -108,9 +128,7 @@
 #'                  stratvars="stimid",
 #'                  aggvar="RT",
 #'                  splits=100)
-#'                  
 #' print(frel)
-#' 
 #' plot(frel,type="average")
 #' 
 #'            
@@ -120,6 +138,7 @@
 #'            aggvar="error",
 #'            splits=1,
 #'            aggfunc="means")
+#' 
 #' 
 #' # Compute the reliability of an IAT D-score
 #' data(raceIAT)
@@ -420,10 +439,12 @@ print.rapidsplit<-function(x,goal_r=.80,...){
                   "rSB (",mf(x$nobs["df"]),") = ",mf(x$r),
                   ", 95%CI [", mf(x$ci[1]), ", ", mf(x$ci[2]),"]",
                   ", p = ",mf(r2p(x$r,x$nobs["df"]),digits=3L),
-                  ", based on ",length(x$allcors)," permutations","\n")
+                  ", based on ",length(x$allcors)," permutations","\n",
+                  "Computed from ",mf(x$nobs["sampsize"])," participants",
+                  " and an average test size of ",mf(x$nobs["testsize"])," trials/items.\n")
   rss<-requiredTestSize(obs_r=c(x$r,x$ci),n=x$nobs[2],goal_r=goal_r)
   sizestr<-paste0("To achieve r = ",mf(goal_r),", the required test size is ",
-                  mf(rss[1],0)," trials/items",
+                  mf(rss[1],0),
                   ", 95%CI [",mf(rss[3],0),", ",mf(rss[2],0),"]")
   cat(coefstr,sizestr,sep="")
 }
@@ -433,9 +454,11 @@ print.rapidsplit<-function(x,goal_r=.80,...){
 #' However, this can also plot the random split with 
 #' the \code{"minimum"} or \code{"maximum"} split-half correlation, or any \code{"random"} split. 
 #' \code{"all"} splits can also be plotted together in one figure, while
-#' \code{"many"} implies 1000 splits (or less, in case less than 1000 were computed).
+#' \code{"many"} implies up to 10,000 points will be drawn.
 #' @param show.labels Should participant IDs be shown above their points in the scatterplot?
-#' Defaults to \code{TRUE} and is ignored when \code{type} is \code{"all"}.
+#' Defaults to \code{TRUE} and is ignored when \code{type} is \code{"all"} or \code{"many"}.
+#' If multiple sessions exist per participant, they are mentioned after 
+#' a slash following the participant ID.
 #'
 #' @export
 #' @rdname rapidsplit
@@ -470,11 +493,15 @@ plot.rapidsplit<-function(x,type=c("average","minimum","maximum","random","all",
   
   h1vals<-x$scores$half1[,idx] |> as.vector()
   h2vals<-x$scores$half2[,idx] |> as.vector()
-  plot(h1vals,h2vals,pch=20,main=title,
+  plot(h1vals,h2vals,pch=16,cex=.5,main=title,
        xlab="Half 1 computed score",ylab="Half 2 computed score",
        col=rgb(0,0,0,ifelse(length(idx)==1L,1,1/sqrt(length(idx)))))
   if(length(idx)==1L && show.labels){
-    text(h1vals,h2vals,x$scores$key[,1,drop=T],cex= 0.7, pos=3, offset=0.3)
+    pointnames <- x$scores$key[,1,drop=T]
+    if(ncol(x$scores$key)>1){
+      pointnames <- paste0(pointnames,"/",x$scores$key[,2,drop=T])
+    }
+    text(h1vals,h2vals,pointnames,cex= 0.7, pos=3, offset=0.3)
   }
 }
 
@@ -506,7 +533,7 @@ rapidsplit.chunks <-
            errorhandling=list(type=c("none","fixedpenalty"),
                               errorvar=NULL,fixedpenalty=600,blockvar=NULL),
            standardize=FALSE,include.scores=TRUE,verbose=TRUE,check=TRUE,
-           split.chunksize=10000L,sample.chunksize=200L){
+           split.chunksize=2000L,sample.chunksize=100L){
   
   # process errorhandling object
   errorhandling <- checkerrorhandling(errorhandling)
@@ -577,7 +604,7 @@ rapidsplit.chunks <-
     if(include.scores){
       outcomes[[i]]$scores <- list(half1=h1scores,half2=h2scores,key=keys)
     }
-    rm(h1scores,h2scores)
+    rm(h1scores,h2scores,keys)
   }
   if(verbose){close(pb)}
   

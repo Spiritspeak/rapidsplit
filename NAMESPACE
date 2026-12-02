@@ -39,20 +39,29 @@ export(stratifiedItersplits)
 export(t2r)
 export(z2r)
 import(Rcpp)
-importFrom(fastmatch,"%fin%")
-importFrom(fastmatch,fmatch)
+importFrom(fastmatch,
+  "%fin%",
+  fmatch
+)
 importFrom(grDevices,rgb)
 importFrom(graphics,text)
-importFrom(kit,countOccur)
-importFrom(kit,funique)
-importFrom(kit,uniqLen)
-importFrom(stats,cor)
-importFrom(stats,pnorm)
-importFrom(stats,pt)
-importFrom(stats,qnorm)
-importFrom(stats,quantile)
-importFrom(stats,setNames)
-importFrom(stats,weighted.mean)
-importFrom(utils,setTxtProgressBar)
-importFrom(utils,txtProgressBar)
+importFrom(kit,
+  countOccur,
+  funique,
+  uniqLen
+)
+importFrom(stats,
+  ave,
+  cor,
+  pnorm,
+  pt,
+  qnorm,
+  quantile,
+  setNames,
+  weighted.mean
+)
+importFrom(utils,
+  setTxtProgressBar,
+  txtProgressBar
+)
 useDynLib(rapidsplithalf)
