@@ -371,11 +371,11 @@ rapidsplit<-function(data,subjvar,aggvar,diffvars=NULL,
   if(length(sessionvar)>0L){
     keyscores[] <- 
       removePersonMeans(x = keyscores, 
-                        ppvec = arr.ds[match(rownames(keyscores),arr.ds[[".session"]]),
+                        ppvec = arr.ds[fmatch(rownames(keyscores),arr.ds[[".session"]]),
                                        subjvar,drop=T])
     antikeyscores[] <- 
       removePersonMeans(x = antikeyscores, 
-                        ppvec = arr.ds[match(rownames(antikeyscores),arr.ds[[".session"]]),
+                        ppvec = arr.ds[fmatch(rownames(antikeyscores),arr.ds[[".session"]]),
                                        subjvar,drop=T])
   }
   
@@ -413,7 +413,7 @@ rapidsplit<-function(data,subjvar,aggvar,diffvars=NULL,
   # Add individual split halves if requested
   if(include.scores){
     keycols <- c(".origsubjvar",
-                 if(".origsessionvar" %in% colnames(arr.ds)){".origsessionvar"}else{NULL})
+                 if(any(colnames(arr.ds)==".origsessionvar")){".origsessionvar"}else{NULL})
     keyset <- arr.ds[fmatch(rownames(keyscores),arr.ds[[".origsession"]]),
                      keycols,drop=F]
     colnames(keyset) <- c(subjvar,sessionvar)
@@ -464,7 +464,7 @@ print.rapidsplit<-function(x,goal_r=.80,...){
 #' @rdname rapidsplit
 plot.rapidsplit<-function(x,type=c("average","minimum","maximum","random","all","many"),
                           show.labels=TRUE,...){
-  if(!("scores" %in% names(x))){
+  if(!any(names(x)=="scores")){
     message("Individual split-half scores were not included in rapidsplit object, so cannot be plotted")
     return()
   }
@@ -618,7 +618,7 @@ rapidsplit.chunks <-
   output[["ci"]] <- quantile(allcors,c(.025,.975))
   output[["allcors"]] <- allcors
   testsize <- mean(countOccur(do.call(paste,data[,c(subjvar,sessionvar),drop=F]))$Count)
-  df <- nrow(outcomes[[1]]$scores$half1) - 
+  df <- uniqLen(data[,c(subjvar,sessionvar),drop=F]) -
     1 - if(length(sessionvar)>0){ length(allpps) }else{ 1 }
   output[["nobs"]] <- c(sampsize=length(allpps),testsize=testsize,df=df)
   if(length(sessionvar)>0){
